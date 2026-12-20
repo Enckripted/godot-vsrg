@@ -1,6 +1,7 @@
 #include "register_types.hpp"
 
 // Include your classes, that you want to expose to Godot
+#include "chart/stepfile.hpp"
 #include "item_data.hpp"
 
 #include <gdextension_interface.h>
@@ -70,6 +71,7 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
 
 	// Register your classes here, so they are available in the Godot editor and engine
 	GDREGISTER_CLASS(ItemData)
+	GDREGISTER_CLASS(Stepfile)
 
 	// The load check (see above): keep it.
 	GDREGISTER_INTERNAL_CLASS(PluginLoadCheck_godotvsrg)
