@@ -2,13 +2,16 @@
 
 #include <vector>
 
-#include "measure.hpp"
+#include "chart_measure.hpp"
 
 class Chart {
 private:
-	std::vector<Measure> _measures;
+	std::vector<ChartMeasure> _measures;
+
 public:
-	auto measures() const{
+	auto measures() const {
 		return _measures;
 	}
+
+	void add_measure(ChartMeasure measure);
 };

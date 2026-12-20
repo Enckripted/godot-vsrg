@@ -1,7 +1,7 @@
 #pragma once
 
 #include "chart.hpp"
-#include "measure.hpp"
+#include "chart_measure.hpp"
 #include "stepfile_headers.hpp"
 
 #include <godot_cpp/classes/file_access.hpp>
@@ -11,8 +11,8 @@ class Stepfile : public RefCounted {
 	GDCLASS(Stepfile, RefCounted)
 private:
 protected:
-	StepfileHeaders header;
-	Chart chart;
+	StepfileHeaders _headers;
+	std::vector<Chart> _charts;
 
 	static void _bind_methods();
 	//void GetMeasuresFromNoteData(std::vector<Measure> &out);
