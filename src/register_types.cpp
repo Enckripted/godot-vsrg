@@ -20,19 +20,19 @@ using namespace godot;
 // - In CI (GITHUB_ACTIONS=true) or with the `-- --godotpp-load-check` command
 //   line argument, loading the plugin prints "Plugin successfully loaded on ...".
 // - Any script can call it at runtime:
-//       Engine.get_singleton("PluginLoadCheck_plugin_name").report()
+//       Engine.get_singleton("PluginLoadCheck_godotvsrg").report()
 //   which prints the same line and returns it (tools/runtime_check/main.gd).
 //
 // It is an internal class: never shown in the editor or the class reference, and
 // it costs nothing unless called. Its name carries the plugin name (kept in step by
 // `python setup.py rename`), so two plugins made from this template never clash.
 // ---------------------------------------------------------------------------
-class PluginLoadCheck_plugin_name : public Object {
-	GDCLASS(PluginLoadCheck_plugin_name, Object)
+class PluginLoadCheck_godotvsrg : public Object {
+	GDCLASS(PluginLoadCheck_godotvsrg, Object)
 
 protected:
 	static void _bind_methods() {
-		ClassDB::bind_method(D_METHOD("report"), &PluginLoadCheck_plugin_name::report);
+		ClassDB::bind_method(D_METHOD("report"), &PluginLoadCheck_godotvsrg::report);
 	}
 
 public:
@@ -55,7 +55,7 @@ public:
 	}
 };
 
-static PluginLoadCheck_plugin_name *load_check = nullptr;
+static PluginLoadCheck_godotvsrg *load_check = nullptr;
 
 static bool load_check_requested() {
 	OS *os = OS::get_singleton();
@@ -72,9 +72,9 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(ItemData)
 
 	// The load check (see above): keep it.
-	GDREGISTER_INTERNAL_CLASS(PluginLoadCheck_plugin_name)
-	load_check = memnew(PluginLoadCheck_plugin_name);
-	Engine::get_singleton()->register_singleton(PluginLoadCheck_plugin_name::get_class_static(), load_check);
+	GDREGISTER_INTERNAL_CLASS(PluginLoadCheck_godotvsrg)
+	load_check = memnew(PluginLoadCheck_godotvsrg);
+	Engine::get_singleton()->register_singleton(PluginLoadCheck_godotvsrg::get_class_static(), load_check);
 	if (load_check_requested()) {
 		load_check->report();
 	}
@@ -85,7 +85,7 @@ void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {
 		return;
 	}
 	if (load_check != nullptr) {
-		Engine::get_singleton()->unregister_singleton(PluginLoadCheck_plugin_name::get_class_static());
+		Engine::get_singleton()->unregister_singleton(PluginLoadCheck_godotvsrg::get_class_static());
 		memdelete(load_check);
 		load_check = nullptr;
 	}
@@ -93,7 +93,7 @@ void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {
 
 extern "C" {
 // Initialization
-GDExtensionBool GDE_EXPORT plugin_name_init(GDExtensionInterfaceGetProcAddress p_get_proc_address, GDExtensionClassLibraryPtr p_library, GDExtensionInitialization *r_initialization) {
+GDExtensionBool GDE_EXPORT godotvsrg_init(GDExtensionInterfaceGetProcAddress p_get_proc_address, GDExtensionClassLibraryPtr p_library, GDExtensionInitialization *r_initialization) {
 	GDExtensionBinding::InitObject init_obj(p_get_proc_address, p_library, r_initialization);
 	init_obj.register_initializer(initialize_gdextension_types);
 	init_obj.register_terminator(uninitialize_gdextension_types);
