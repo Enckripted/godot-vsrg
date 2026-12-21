@@ -6,34 +6,51 @@
 
 using namespace godot;
 
+void Stepfile::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("get_headers"), &Stepfile::get_headers);
+	ClassDB::bind_method(D_METHOD("get_charts"), &Stepfile::get_charts);
+	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "headers"), "", "get_headers");
+	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "charts"), "", "get_charts");
+	ClassDB::bind_static_method("Stepfile", D_METHOD("get_stepfile_from_sm_file", "file"), &Stepfile::GetStepfileFromSmFile);
+}
+
 namespace {
-ChartMeasure extract_measure_data(PackedStringArray::Iterator cur_line) {
-	auto measure = ChartMeasure();
+Ref<ChartMeasure> extract_measure_data(PackedStringArray::Iterator cur_line) {
+	auto measure = memnew(ChartMeasure);
 
 	while ((*cur_line)[0] != ',' && (*cur_line)[0] != ';') {
-		measure.add_note_line(*cur_line);
+		measure->add_note_line(*cur_line);
 		++cur_line;
 	}
 	return measure;
 }
 
-Chart extract_notes_data(PackedStringArray::Iterator cur_line) {
-	auto chart = Chart();
+Ref<Chart> extract_notes_data(PackedStringArray::Iterator cur_line) {
+	auto chart = memnew(Chart);
 
 	while ((*cur_line)[0] != ';') {
 		auto measure = extract_measure_data(cur_line);
-		chart.add_measure(measure);
+		chart->add_measure(measure);
 		++cur_line;
 	}
 	return chart;
 }
 } //namespace
 
-void Stepfile::_bind_methods() {
-	ClassDB::bind_static_method("Stepfile", D_METHOD("get_stepfile_from_sm_file", "file"), &Stepfile::GetStepfileFromSmFile);
+Ref<StepfileHeaders> Stepfile::get_headers() const {
+	return _headers;
 }
 
-Stepfile::Stepfile() {}
+Array Stepfile::get_charts() const {
+	Array result;
+	for (const Ref<Chart> &chart : _charts)
+		result.append(chart);
+	return result;
+}
+
+Stepfile::Stepfile() {
+	_headers = memnew(StepfileHeaders);
+}
 
 Stepfile::~Stepfile() {}
 
@@ -54,14 +71,14 @@ Ref<Stepfile> Stepfile::GetStepfileFromSmFile(Ref<FileAccess> file) {
 		auto key = cur_line->split(":")[0];
 		if (key == "#NOTES") {
 			print_line("reading note data");
-			for (int i = 0; i < 5; i++) //skip next 5 lines, metadata we don't care about (we assume dance single)
-				++cur_line; //also std::advance doesn't work with the godot array iterator
+			for (int i = 0; i < 6; i++) //skip next 6 lines, metadata we don't care about (we assume dance single)
+				++cur_line;
 
 			auto chart = extract_notes_data(cur_line);
 			stepfile->_charts.push_back(chart);
 			//no need to ++ iterator here as it gets done within function
 		} else {
-			stepfile->_headers.set_header(*cur_line);
+			stepfile->_headers->set_header(*cur_line);
 			++cur_line;
 		}
 	}

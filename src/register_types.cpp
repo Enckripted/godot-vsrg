@@ -1,7 +1,13 @@
 #include "register_types.hpp"
 
 // Include your classes, that you want to expose to Godot
+#include "chart/chart.hpp"
+#include "chart/chart_iterator.hpp"
+#include "chart/chart_measure.hpp"
+#include "chart/note_line.hpp"
 #include "chart/stepfile.hpp"
+#include "chart/stepfile_headers.hpp"
+#include "godot_cpp/core/class_db.hpp"
 #include "item_data.hpp"
 
 #include <gdextension_interface.h>
@@ -50,7 +56,7 @@ public:
 		const String system = details.is_empty() ? os->get_name() : vformat("%s (%s)", os->get_name(), details);
 		const String plugin = String(get_class_static()).trim_prefix("PluginLoadCheck_");
 		const String line = vformat("Plugin successfully loaded on %s, %s, Godot %s: %s", system,
-				engine->get_architecture_name(), godot_version.get("string", "?"), plugin);
+									engine->get_architecture_name(), godot_version.get("string", "?"), plugin);
 		UtilityFunctions::print(line);
 		return line;
 	}
@@ -72,6 +78,11 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
 	// Register your classes here, so they are available in the Godot editor and engine
 	GDREGISTER_CLASS(ItemData)
 	GDREGISTER_CLASS(Stepfile)
+	GDREGISTER_CLASS(Chart)
+	GDREGISTER_CLASS(ChartIterator)
+	GDREGISTER_CLASS(ChartMeasure)
+	GDREGISTER_CLASS(NoteLine)
+	GDREGISTER_CLASS(StepfileHeaders)
 
 	// The load check (see above): keep it.
 	GDREGISTER_INTERNAL_CLASS(PluginLoadCheck_godotvsrg)

@@ -1,17 +1,30 @@
 #pragma once
 
+#include <utility>
 #include <vector>
 
 #include "chart_measure.hpp"
+#include "godot_cpp/classes/ref.hpp"
+#include "godot_cpp/classes/ref_counted.hpp"
+#include <godot_cpp/variant/array.hpp>
 
-class Chart {
+class Chart : public godot::RefCounted {
+	GDCLASS(Chart, godot::RefCounted)
 private:
-	std::vector<ChartMeasure> _measures;
+	std::vector<godot::Ref<ChartMeasure>> _measures;
+	std::vector<std::pair<float, float>> _bpm_changes;
+	int _cur_bpm_change;
+
+protected:
+	static void _bind_methods();
 
 public:
-	auto measures() const {
+	godot::Array get_measures() const;
+	const std::vector<godot::Ref<ChartMeasure>> &measures() const {
 		return _measures;
 	}
 
-	void add_measure(ChartMeasure measure);
+	// IMPORTANT: BPM changes must have been added before this to work
+	void add_measure(godot::Ref<ChartMeasure> measure);
+	void parse_bpm_changes(godot::String changes);
 };

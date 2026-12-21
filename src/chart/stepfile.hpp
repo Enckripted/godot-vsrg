@@ -1,25 +1,28 @@
 #pragma once
 
 #include "chart.hpp"
-#include "chart_measure.hpp"
 #include "stepfile_headers.hpp"
 
 #include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/ref.hpp>
+#include <godot_cpp/variant/array.hpp>
 
 namespace godot {
 class Stepfile : public RefCounted {
 	GDCLASS(Stepfile, RefCounted)
 private:
-protected:
-	StepfileHeaders _headers;
-	std::vector<Chart> _charts;
+	Ref<StepfileHeaders> _headers;
+	std::vector<Ref<Chart>> _charts;
 
+protected:
 	static void _bind_methods();
-	//void GetMeasuresFromNoteData(std::vector<Measure> &out);
 
 public:
 	Stepfile();
 	~Stepfile();
+
+	Ref<StepfileHeaders> get_headers() const;
+	godot::Array get_charts() const;
 	static Ref<Stepfile> GetStepfileFromSmFile(Ref<FileAccess> file);
 };
 } //namespace godot
