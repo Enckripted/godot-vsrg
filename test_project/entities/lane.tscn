@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://ctj8wy7cfosms"]
+
+[ext_resource type="Script" uid="uid://bhk4ov2jp3fb4" path="res://entities/lane.gd" id="1_tnb5x"]
+[ext_resource type="PackedScene" uid="uid://bv2lhfx2qhtki" path="res://entities/note.tscn" id="2_b5grl"]
+
+[node name="Lane" type="Node2D" unique_id=1391803003]
+script = ExtResource("1_tnb5x")
+note_scene = ExtResource("2_b5grl")
+
+[node name="Receptor" type="Polygon2D" parent="." unique_id=45705618]
+position = Vector2(0, 540)
+color = Color(1, 1, 1, 0.2509804)
+polygon = PackedVector2Array(0, 0, 0, 64, 64, 64, 64, 0)

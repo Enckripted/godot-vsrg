@@ -1,8 +1,8 @@
 #pragma once
 
-#include <utility>
 #include <vector>
 
+#include "bpm_change.hpp"
 #include "chart_measure.hpp"
 #include "godot_cpp/classes/ref.hpp"
 #include "godot_cpp/classes/ref_counted.hpp"
@@ -12,7 +12,7 @@ class Chart : public godot::RefCounted {
 	GDCLASS(Chart, godot::RefCounted)
 private:
 	std::vector<godot::Ref<ChartMeasure>> _measures;
-	std::vector<std::pair<float, float>> _bpm_changes;
+	std::vector<BpmChange> _bpm_changes;
 	int _cur_bpm_change;
 
 protected:
@@ -20,6 +20,7 @@ protected:
 
 public:
 	godot::Array get_measures() const;
+	godot::Array get_bpm_changes() const;
 	const std::vector<godot::Ref<ChartMeasure>> &measures() const {
 		return _measures;
 	}

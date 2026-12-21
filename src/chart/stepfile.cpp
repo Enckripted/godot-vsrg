@@ -9,8 +9,11 @@ using namespace godot;
 void Stepfile::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_headers"), &Stepfile::get_headers);
 	ClassDB::bind_method(D_METHOD("get_charts"), &Stepfile::get_charts);
+	ClassDB::bind_method(D_METHOD("get_bpms"), &Stepfile::get_bpms);
+	ClassDB::bind_method(D_METHOD("set_bpms", "bpms"), &Stepfile::set_bpms);
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "headers"), "", "get_headers");
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "charts"), "", "get_charts");
+	ADD_PROPERTY(PropertyInfo(Variant::STRING, "bpms"), "set_bpms", "get_bpms");
 	ClassDB::bind_static_method("Stepfile", D_METHOD("get_stepfile_from_sm_file", "file"), &Stepfile::GetStepfileFromSmFile);
 }
 
@@ -48,6 +51,16 @@ Array Stepfile::get_charts() const {
 	return result;
 }
 
+String Stepfile::get_bpms() const {
+	return _bpms;
+}
+
+void Stepfile::set_bpms(String bpms) {
+	_bpms = bpms;
+	for (const Ref<Chart> &chart : _charts)
+		chart->parse_bpm_changes(_bpms);
+}
+
 Stepfile::Stepfile() {
 	_headers = memnew(StepfileHeaders);
 }
@@ -75,8 +88,15 @@ Ref<Stepfile> Stepfile::GetStepfileFromSmFile(Ref<FileAccess> file) {
 				++cur_line;
 
 			auto chart = extract_notes_data(cur_line);
+			chart->parse_bpm_changes(stepfile->_bpms);
 			stepfile->_charts.push_back(chart);
 			//no need to ++ iterator here as it gets done within function
+		} else if (key == "#BPMS") {
+			print_line("reading bpms");
+			auto parts = cur_line->split(":");
+			if (parts.size() == 2)
+				stepfile->set_bpms(parts[1]);
+			++cur_line;
 		} else {
 			stepfile->_headers->set_header(*cur_line);
 			++cur_line;

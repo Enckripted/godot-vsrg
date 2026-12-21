@@ -1,6 +1,29 @@
 [gd_scene format=3 uid="uid://cp5p4ko0764h6"]
 
 [ext_resource type="Script" uid="uid://cuwq8i8svpnqh" path="res://scenes/game_scene.gd" id="1_w5aja"]
+[ext_resource type="PackedScene" uid="uid://ctj8wy7cfosms" path="res://entities/lane.tscn" id="2_onqr8"]
 
 [node name="GameScene" type="Node2D" unique_id=115126052]
 script = ExtResource("1_w5aja")
+
+[node name="PlayArea" type="Node2D" parent="." unique_id=927642285]
+position = Vector2(576, 0)
+
+[node name="Lane1" parent="PlayArea" unique_id=1391803003 instance=ExtResource("2_onqr8")]
+position = Vector2(-144, 0)
+scroll_speed = 700.0
+
+[node name="Lane2" parent="PlayArea" unique_id=2070121607 instance=ExtResource("2_onqr8")]
+position = Vector2(-69, 0)
+scroll_speed = 700.0
+line_num = 1
+
+[node name="Lane3" parent="PlayArea" unique_id=2008652218 instance=ExtResource("2_onqr8")]
+position = Vector2(5, 0)
+scroll_speed = 700.0
+line_num = 2
+
+[node name="Lane4" parent="PlayArea" unique_id=788372645 instance=ExtResource("2_onqr8")]
+position = Vector2(79, 0)
+scroll_speed = 700.0
+line_num = 3

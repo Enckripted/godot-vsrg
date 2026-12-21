@@ -8,7 +8,7 @@ class ChartIterator : public godot::RefCounted {
 	GDCLASS(ChartIterator, godot::RefCounted)
 private:
 	godot::Ref<Chart> _chart;
-	float _time;
+	double _time;
 	int _measure;
 	int _line;
 
@@ -16,13 +16,15 @@ protected:
 	static void _bind_methods();
 
 public:
-	ChartIterator() = default;
+	ChartIterator();
 	ChartIterator(godot::Ref<Chart> chart);
+
+	static godot::Ref<ChartIterator> create(godot::Ref<Chart> chart);
 
 	godot::Ref<Chart> get_chart() const;
 	void set_chart(godot::Ref<Chart> chart);
-	float get_time() const;
-	void set_time(float time);
+	double get_time() const;
+	void set_time(double time);
 	int get_measure() const;
 	void set_measure(int measure);
 	int get_line() const;
@@ -34,6 +36,6 @@ public:
 	godot::Ref<NoteLine> cur_note_line();
 	bool is_at_end();
 
-	float line_time();
+	double line_time();
 	void next();
 };

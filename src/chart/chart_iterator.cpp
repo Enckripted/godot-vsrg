@@ -1,8 +1,11 @@
 #include "chart_iterator.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
+#include <limits>
 
 void ChartIterator::_bind_methods() {
+	godot::ClassDB::bind_static_method("ChartIterator", godot::D_METHOD("create", "chart"), &ChartIterator::create);
+
 	godot::ClassDB::bind_method(godot::D_METHOD("get_chart"), &ChartIterator::get_chart);
 	godot::ClassDB::bind_method(godot::D_METHOD("set_chart", "chart"), &ChartIterator::set_chart);
 	ADD_PROPERTY(godot::PropertyInfo(godot::Variant::OBJECT, "chart"), "set_chart", "get_chart");
@@ -26,11 +29,21 @@ void ChartIterator::_bind_methods() {
 	godot::ClassDB::bind_method(godot::D_METHOD("next"), &ChartIterator::next);
 }
 
-ChartIterator::ChartIterator(godot::Ref<Chart> chart) {
-	_chart = chart;
-	_time = 0;
+ChartIterator::ChartIterator() {
+	_time = 0.0;
 	_measure = 0;
 	_line = 0;
+}
+
+ChartIterator::ChartIterator(godot::Ref<Chart> chart) {
+	_chart = chart;
+	_time = 0.0;
+	_measure = 0;
+	_line = 0;
+}
+
+godot::Ref<ChartIterator> ChartIterator::create(godot::Ref<Chart> chart) {
+	return memnew(ChartIterator(chart));
 }
 
 godot::Ref<Chart> ChartIterator::get_chart() const {
@@ -41,11 +54,11 @@ void ChartIterator::set_chart(godot::Ref<Chart> chart) {
 	_chart = chart;
 }
 
-float ChartIterator::get_time() const {
+double ChartIterator::get_time() const {
 	return _time;
 }
 
-void ChartIterator::set_time(float time) {
+void ChartIterator::set_time(double time) {
 	_time = time;
 }
 
@@ -84,11 +97,14 @@ bool ChartIterator::is_at_end() {
 	return measure.is_null() || _line >= static_cast<int>(measure->note_lines().size());
 }
 
-float ChartIterator::line_time() {
-	return _time;
+double ChartIterator::line_time() {
+	if (is_at_end())
+		return std::numeric_limits<double>::max();
+	return _time + cur_measure()->get_line_time(_line);
 }
 
 void ChartIterator::next() {
+	_time += cur_measure()->get_line_time(_line);
 	_line++;
 	if (_measure < static_cast<int>(_chart->measures().size())) {
 		const godot::Ref<ChartMeasure> measure = _chart->measures()[_measure];
